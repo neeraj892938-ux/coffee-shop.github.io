@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Roast — Coffee Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --surface: rgba(28, 25, 23, 0.7);
+      --cream: #f5f0e6;
+      --gold: #d4a373;
+      --gold-light: #e9c46a;
+      --espresso: #1c1917;
+      --mocha: #3f2e2a;
+      --steam: rgba(245, 240, 230, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--cream);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ===== BACKGROUND & PARTICLES ===== */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, #3f2e2a 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, #1c1917 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, #0c0a09 0%, #0c0a09 100%);
+      z-index: -2;
+    }
+
+    .beans {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .bean {
+      position: absolute;
+      width: 18px;
+      height: 12px;
+      background: #3f2e2a;
+      border-radius: 50% 40% 50% 40%;
+      opacity: 0.25;
+      filter: blur(0.5px);
+      animation: floatBean linear infinite;
+    }
+
+    .bean::before {
+      content: '';
+      position: absolute;
+      top: 40%;
+      left: 10%;
+      width: 80%;
+      height: 2px;
+      background: #1c1917;
+      border-radius: 2px;
+      transform: rotate(-15deg);
+    }
+
+    @keyframes floatBean {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.2; }
+      100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--gold) 50%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 1rem;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+    }
+
+    .hero-desc {
+      max-width: 520px;
+      margin-top: 2rem;
+      font-weight: 300;
+      opacity: 0.75;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.4s forwards;
+    }
+
+    .scroll-hint span {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .mouse {
+      width: 24px;
+      height: 38px;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .mouse::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 2px;
+      animation: scrollWheel 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollWheel {
+      0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== MENU SECTION ===== */
+    .menu-section {
+      padding: 6rem 1.5rem 8rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-header p {
+      color: rgba(245, 240, 230, 0.6);
+      font-weight: 300;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    /* ===== MENU CARD ===== */
+    .menu-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 163, 115, 0.15);
+      border-radius: 24px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .menu-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      border-color: rgba(212, 163, 115, 0.4);
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.5),
+        0 0 40px rgba(212, 163, 115, 0.08);
+    }
+
+    /* Steam effect */
+    .steam {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 80px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .menu-card:hover .steam {
+      opacity: 1;
+    }
+
+    .steam span {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: var(--steam);
+      border-radius: 50%;
+      filter: blur(4px);
+      animation: rise 2.5s ease-out infinite;
+    }
+
+    .steam span:nth-child(1) { left: 30%; animation-delay: 0s; }
+    .steam span:nth-child(2) { left: 50%; animation-delay: 0.4s; }
+    .steam span:nth-child(3) { left: 70%; animation-delay: 0.8s; }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.6; }
+      100% { transform: translateY(-70px) scale(2.5); opacity: 0; }
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, rgba(212, 163, 115, 0.15), rgba(212, 163, 115, 0.05));
+      border-radius: 18px;
+      border: 1px solid rgba(212, 163, 115, 0.2);
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .price {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--gold);
+    }
+
+    .card-desc {
+      color: rgba(245, 240, 230, 0.65);
+      font-size: 0.95rem;
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(212, 163, 115, 0.12);
+      color: var(--gold);
+      border: 1px solid rgba(212, 163, 115, 0.2);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      border-top: 1px solid rgba(212, 163, 115, 0.1);
+      color: rgba(245, 240, 230, 0.4);
+      font-size: 0.9rem;
+      font-weight: 300;
+    }
+
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="beans" id="beans"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-title">Aether Roast</h1>
+    <p class="hero-subtitle">Crafted Moments</p>
+    <p class="hero-desc">
+      Single-origin beans, slow-roasted with intention.  
+      Every cup is a quiet ritual — bold, balanced, and unforgettable.
+    </p>
+    <div class="scroll-hint">
+      <div class="mouse"></div>
+      <span>Explore Menu</span>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-section" id="menu">
+    <div class="section-header">
+      <h2>The Menu</h2>
+      <p>Hand-selected brews designed to awaken the senses</p>
+    </div>
+
+    <div class="menu-grid">
+      <!-- Card 1 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">☕</div>
+        <div class="card-title">
+          Ethereal Espresso
+          <span class="price">$4.5</span>
+        </div>
+        <p class="card-desc">
+          A concentrated symphony of dark chocolate and toasted hazelnut.  
+          Extracted at 9 bars for pure intensity.
+        </p>
+        <div class="tags">
+          <span class="tag">Single Origin</span>
+          <span class="tag">Bold</span>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">🥛</div>
+        <div class="card-title">
+          Velvet Cappuccino
+          <span class="price">$5.5</span>
+        </div>
+        <p class="card-desc">
+          Silky microfoam kissed with a golden crema.  
+          The perfect balance of strength and softness.
+        </p>
+        <div class="tags">
+          <span class="tag">Classic</span>
+          <span class="tag">Creamy</span>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">✨</div>
+        <div class="card-title">
+          Lunar Latte
+          <span class="price">$6.0</span>
+        </div>
+        <p class="card-desc">
+          Oat milk infused with blue spirulina and a whisper of vanilla.  
+          Dreamy, calming, and otherworldly.
+        </p>
+        <div class="tags">
+          <span class="tag">Signature</span>
+          <span class="tag">Plant-Based</span>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">❄️</div>
+        <div class="card-title">
+          Midnight Cold Brew
+          <span class="price">$5.0</span>
+        </div>
+        <p class="card-desc">
+          Steeped for 18 hours in pure mountain water.  
+          Smooth, low-acid, and deeply aromatic.
+        </p>
+        <div class="tags">
+          <span class="tag">Slow Steep</span>
+          <span class="tag">Refreshing</span>
+        </div>
+      </article>
+
+      <!-- Card 5 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">🍫</div>
+        <div class="card-title">
+          Ember Mocha
+          <span class="price">$6.5</span>
+        </div>
+        <p class="card-desc">
+          Dark Belgian chocolate melted into espresso, finished with a  
+          dusting of smoked sea salt.
+        </p>
+        <div class="tags">
+          <span class="tag">Indulgent</span>
+          <span class="tag">Warm</span>
+        </div>
+      </article>
+
+      <!-- Card 6 -->
+      <article class="menu-card">
+        <div class="steam"><span></span><span></span><span></span></div>
+        <div class="card-icon">🍯</div>
+        <div class="card-title">
+          Honeycomb Affogato
+          <span class="price">$7.5</span>
+        </div>
+        <p class="card-desc">
+          Vanilla bean gelato drowned in a double shot of espresso,  
+          crowned with honeycomb shards.
+        </p>
+        <div class="tags">
+          <span class="tag">Dessert</span>
+          <span class="tag">Limited</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Roasted with care · Brewed with soul · <a href="#">Aether Roast © 2025</a></p>
+  </footer>
+
+  <script>
+    // Floating coffee beans
+    const beansContainer = document.getElementById('beans');
+    const beanCount = 18;
+
+    for (let i = 0; i < beanCount; i++) {
+      const bean = document.createElement('div');
+      bean.classList.add('bean');
+      bean.style.left = Math.random() * 100 + 'vw';
+      bean.style.animationDuration = (12 + Math.random() * 18) + 's';
+      bean.style.animationDelay = Math.random() * 10 + 's';
+      bean.style.width = (12 + Math.random() * 14) + 'px';
+      bean.style.height = (8 + Math.random() * 10) + 'px';
+      beansContainer.appendChild(bean);
+    }
+
+    // Scroll reveal for cards
+    const cards = document.querySelectorAll('.menu-card');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 120);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    cards.forEach(card => observer.observe(card));
+
+    // Soft 3D tilt on hover
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 18;
+        const rotateY = (centerX - x) / 18;
+
+        card.style.transform = `translateY(-12px) scale(1.02) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
